@@ -8,6 +8,8 @@ Lecteur de musique pour iPhone, écrit en SwiftUI. Il importe vos morceaux depui
 
 > [!WARNING]
 > Ce dépôt est la version publique de DocoMusiq, un projet personnel encore en développement. L'app ne fonctionne pas encore très bien : attendez-vous à des bugs, et [signalez-les](#contribution) si vous en trouvez.
+>
+> Il existe aussi un dépôt privé. Pour y avoir accès, envoyez-moi un message ou demandez-le simplement dans une [issue](https://github.com/kekebab/DocoMusiq/issues).
 
 ## Fonctionnalités
 
