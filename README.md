@@ -6,6 +6,9 @@ Lecteur de musique pour iPhone, écrit en SwiftUI. Il importe vos morceaux depui
 ![Swift 6](https://img.shields.io/badge/Swift-6-orange)
 [![Licence MIT](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
 
+> [!WARNING]
+> Ce dépôt est la version publique de DocoMusiq, un projet personnel encore en développement. L'app ne fonctionne pas encore très bien : attendez-vous à des bugs, et [signalez-les](#contribution) si vous en trouvez.
+
 ## Fonctionnalités
 
 - **Import** de fichiers MP3, WAV, M4A, AAC et FLAC, depuis l'app Fichiers ou un lien direct, avec aperçu avant téléchargement.
