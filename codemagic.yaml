@@ -1,0 +1,54 @@
+# Compile DocoMusiq sur un Mac de Codemagic : aucun Mac n'est nécessaire en local.
+# Résultat : DocoMusiq.ipa non signé, à installer sur l'iPhone avec Sideloadly.
+workflows:
+  ios-unsigned:
+    name: DocoMusiq – tests et .ipa non signé
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    environment:
+      xcode: latest
+      vars:
+        HOMEBREW_NO_AUTO_UPDATE: 1
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: main
+      cancel_previous_builds: true
+    scripts:
+      - name: Générer le projet Xcode (XcodeGen)
+        script: |
+          set -euo pipefail
+          brew install xcodegen
+          xcodegen generate
+
+      - name: Tests unitaires sur simulateur
+        script: |
+          set -euo pipefail
+          # Premier iPhone disponible sur la version d'iOS la plus récente du Mac de build.
+          UDID=$(python3 - <<'PY'
+          import json, re, subprocess
+
+          def simctl(kind):
+              return json.loads(subprocess.check_output(["xcrun", "simctl", "list", "--json", kind, "available"]))[kind]
+
+          runtimes = [r for r in simctl("runtimes") if r["name"].startswith("iOS")]
+          runtimes.sort(key=lambda r: [int(n) for n in re.findall(r"\d+", r["version"])], reverse=True)
+          devices = simctl("devices")
+          print(next(d["udid"] for r in runtimes for d in devices.get(r["identifier"], []) if d["name"].startswith("iPhone")))
+          PY
+          )
+          echo "Simulateur utilisé : $UDID"
+          xcodebuild test -project DocoMusiq.xcodeproj -scheme DocoMusiq -destination "id=$UDID"
+
+      - name: Construire DocoMusiq.ipa (non signé)
+        script: |
+          set -euo pipefail
+          xcodebuild build -project DocoMusiq.xcodeproj -scheme DocoMusiq -configuration Release \
+            -sdk iphoneos -derivedDataPath build/DerivedData CODE_SIGNING_ALLOWED=NO -quiet
+          mkdir -p build/ipa/Payload
+          cp -R build/DerivedData/Build/Products/Release-iphoneos/DocoMusiq.app build/ipa/Payload/
+          (cd build/ipa && zip -qry ../DocoMusiq.ipa Payload)
+
+    artifacts:
+      - build/DocoMusiq.ipa

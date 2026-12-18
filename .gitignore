@@ -1,0 +1,11 @@
+# Généré par XcodeGen à partir de project.yml
+DocoMusiq.xcodeproj/
+
+# Xcode
+xcuserdata/
+DerivedData/
+build/
+.DS_Store
+
+# App construite, téléchargée depuis Codemagic : à ne pas publier
+*.ipa
